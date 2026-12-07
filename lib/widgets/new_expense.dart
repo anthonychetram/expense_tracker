@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:flutter/cupertino.dart';
+
+final formatter = DateFormat.yMd();
 
 class NewExpense extends StatefulWidget {
   const NewExpense({super.key});
@@ -10,19 +14,31 @@ class NewExpense extends StatefulWidget {
 }
 
 class _NewExpenseState extends State<NewExpense> {
-  var _titleController = TextEditingController();
-  var _amountController = TextEditingController();
-    var enteredTitle = '';
-  void _saveTitleInput(String inputValue) {
-    enteredTitle = inputValue;
-    print(enteredTitle);
-  }
+  final _titleController = TextEditingController();
+  final _amountController = TextEditingController();
+  DateTime? _selectedDate;
+  //make an amount controller from discord file
+
 
 @override
   void dispose() {
     _titleController.dispose();
     _amountController.dispose();
     super.dispose();
+  }
+
+  void _presentDatePicker() async {
+    final now = DateTime.now();
+    final firstDate = DateTime(now.year - 1, now.month, now.day);
+    final pickedDate = await showDatePicker(
+      context: context,
+      initialDate: now,
+      firstDate: firstDate,
+      lastDate: now,
+    );
+    setState(() {
+      _selectedDate = pickedDate;
+    });
   }
 
   @override
@@ -38,16 +54,33 @@ class _NewExpenseState extends State<NewExpense> {
             label: Text("Title"),
             )
           ),
-          
-        TextField(
-          controller: _amountController,
-          keyboardType: TextInputType.numberWithOptions(decimal: true),
-          decoration: InputDecoration(
-            prefixText: "\$",
-            label: Text("Amount"),
+          Row (children: [
+            Expanded(child: TextField(
+              controller: _amountController,
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(
+                prefixText: "\$",
+                label: Text("Amount"),
+                )
+              ),
+            ),
+            const SizedBox(width: 16),
+            Expanded(child: Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                const Text("Selected Date"),
+                IconButton(onPressed:(){
+                  _presentDatePicker();
+                },
+                icon: const Icon(Icons.calendar_month),
+                ),
+              ],
             )
-          ),
-
+            )
+          ],)
+    
+          ,
           Row(children: [
             ElevatedButton(onPressed: (){
               print(_titleController.text);
