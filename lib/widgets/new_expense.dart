@@ -76,19 +76,27 @@ class _NewExpenseState extends State<NewExpense> {
                 icon: const Icon(Icons.calendar_month),
                 ),
               ],
-            )
-            )
-          ],)
-    
-          ,
+            ),
+          ),
+        ],
+      ),
+
           Row(children: [
+            ElevatedButton(onPressed: (){
+              Navigator.pop(context);
+            }, 
+            child: Text("Cancel")
+            ),
             ElevatedButton(onPressed: (){
               print(_titleController.text);
               print(_amountController.text);
-            }, child: Text("Save Expense"))
-          ])
+            }, 
+            child: Text("Save Expense"),
+              ),
+            ],
+          ),
         ],
-      )
+      ),
     );
   }
 }
