@@ -1,11 +1,11 @@
+import 'package:expense_tracker/models/expense.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:flutter/cupertino.dart';
-
 final formatter = DateFormat.yMd();
 
 class NewExpense extends StatefulWidget {
-  const NewExpense({super.key});
+  const NewExpense({super.key, required this.onAddExpense});
+  final void Function(Expense expense) onAddExpense;
 
   @override
   State<NewExpense> createState() {
@@ -17,6 +17,7 @@ class _NewExpenseState extends State<NewExpense> {
   final _titleController = TextEditingController();
   final _amountController = TextEditingController();
   DateTime? _selectedDate;
+  Category _selectedCategory = Category.leisure;
   //make an amount controller from discord file
 
 
@@ -39,6 +40,31 @@ class _NewExpenseState extends State<NewExpense> {
     setState(() {
       _selectedDate = pickedDate;
     });
+  }
+
+  void _submitExpenseData(){
+    
+    final enteredAmount = double.tryParse(_amountController.text);
+    final amountIsInvalid = enteredAmount == null || enteredAmount <= 0;
+    if (_titleController.text.trim().isEmpty || amountIsInvalid || _selectedDate == null) {
+      showDialog(context: context, builder: (ctx) => AlertDialog(
+        title: const Text("Invalid Input"),
+        content: const Text("Please make sure to put in a valid title, price, and date."),
+        actions: [
+          TextButton(onPressed: (){
+            Navigator.pop(ctx);
+          }, child: Text("Okay!"))
+        ],
+      ));
+      return;
+    }
+     widget.onAddExpense(Expense(
+      title: _titleController.text,
+      amount: enteredAmount,
+      date: _selectedDate!,
+      category: _selectedCategory,
+    ));
+    Navigator.pop(context);
   }
 
   @override
@@ -84,14 +110,28 @@ class _NewExpenseState extends State<NewExpense> {
       ),
 
           Row(children: [
+            DropdownButton(
+              value: _selectedCategory,
+              items: Category.values.map((category)=>DropdownMenuItem(value: category, child: Text(category.name.toUpperCase()))).toList(), 
+            onChanged: (value) {
+              if (value == null) {
+                return;
+              }
+              setState(() {
+                _selectedCategory = value;
+              });
+              
+            }),
+            Spacer(),
+
             ElevatedButton(onPressed: (){
               Navigator.pop(context);
             }, 
             child: Text("Cancel")
             ),
+            SizedBox(width: 5),
             ElevatedButton(onPressed: (){
-              print(_titleController.text);
-              print(_amountController.text);
+              _submitExpenseData();
             }, 
             child: Text("Save Expense"),
               ),
