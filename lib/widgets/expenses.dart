@@ -18,11 +18,18 @@ class _ExpensesState extends State<Expenses>{
       _registeredExpenses.add(expense);
     });
   }
+  void _removeExpense(Expense expense){
+      setState(() {
+        _registeredExpenses.remove(expense);
+      });
+    }
   void _openAddExpenseOverlay(){
       showModalBottomSheet(
         context: context, 
         builder: (ctx) => NewExpense(onAddExpense: _addExpense),);
     }
+
+    
   final List<Expense> _registeredExpenses = [
     Expense(
       title: 'Cheese Burger',
@@ -59,7 +66,9 @@ class _ExpensesState extends State<Expenses>{
       body: Column(
         children: [
           const Text("Chart"),
-          Expanded(child: ExpensesList(expenses: _registeredExpenses))
+          Expanded(child: ExpensesList(
+            onRemoveExpense: _removeExpense,
+            expenses: _registeredExpenses,))
         ],
       ),
     );
